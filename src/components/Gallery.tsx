@@ -1,9 +1,9 @@
-import { useRef } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 
-// Import all project images
+// Import fallback project images
 import p1 from '../assets/projects/1.jpeg';
 import p2 from '../assets/projects/2.jpeg';
 import p3 from '../assets/projects/3.jpeg';
@@ -21,14 +21,51 @@ import p14 from '../assets/projects/WhatsApp Image 2026-01-29 at 18.01.47 (2).jp
 import p15 from '../assets/projects/WhatsApp Image 2026-01-29 at 18.01.47 (3).jpeg';
 import p16 from '../assets/projects/WhatsApp Image 2026-01-29 at 18.01.47.jpeg';
 
+const staticImages = [
+    p1, p2, p3, p4, p5, p6, p7, p8,
+    p9, p10, p11, p12, p13, p14, p15, p16
+];
+
 const Gallery: React.FC = () => {
     const { t } = useLanguage();
     const carouselRef = useRef<HTMLDivElement>(null);
+    const [images, setImages] = useState<string[]>(staticImages);
+    const [loading, setLoading] = useState(false);
 
-    const projectImages = [
-        p1, p2, p3, p4, p5, p6, p7, p8,
-        p9, p10, p11, p12, p13, p14, p15, p16
-    ];
+    useEffect(() => {
+        const fetchImages = async () => {
+            const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
+            const tag = import.meta.env.VITE_CLOUDINARY_GALLERY_TAG || 'gallery';
+
+            if (!cloudName) {
+                console.log('Cloudinary cloud name not configured');
+                return;
+            }
+
+            setLoading(true);
+            try {
+                // IMPORTANT: The "Resource list" feature must be enabled in Cloudinary Settings -> Security
+                const response = await fetch(`https://res.cloudinary.com/${cloudName}/image/list/${tag}.json`);
+                if (response.ok) {
+                    const data = await response.json();
+                    const cloudImages = data.resources.map((res: any) =>
+                        `https://res.cloudinary.com/${cloudName}/image/upload/v${res.version}/${res.public_id}.${res.format}`
+                    );
+                    if (cloudImages.length > 0) {
+                        setImages([...cloudImages, ...staticImages]);
+                    }
+                } else {
+                    console.warn('Failed to fetch from Cloudinary. Ensure "Resource list" is enabled in Cloudinary Security settings.');
+                }
+            } catch (error) {
+                console.error('Error fetching images from Cloudinary:', error);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchImages();
+    }, []);
 
     const scroll = (direction: 'left' | 'right') => {
         if (carouselRef.current) {
@@ -98,40 +135,49 @@ const Gallery: React.FC = () => {
                         paddingBottom: '40px',
                         cursor: 'grab',
                         width: '100%',
-                        scrollSnapType: 'x mandatory'
+                        scrollSnapType: 'x mandatory',
+                        minHeight: '500px'
                     }}
                     whileTap={{ cursor: 'grabbing' }}
                 >
-                    {projectImages.map((src, index) => (
-                        <motion.div
-                            key={index}
-                            style={{
-                                minWidth: '400px',
-                                height: '500px',
-                                borderRadius: '20px',
-                                overflow: 'hidden',
-                                position: 'relative',
-                                scrollSnapAlign: 'start',
-                                border: '1px solid var(--glass-border)'
-                            }}
-                            initial={{ opacity: 0, x: 50 }}
-                            whileInView={{ opacity: 1, x: 0 }}
-                            transition={{ duration: 0.5, delay: index * 0.1 }}
-                            viewport={{ once: true }}
-                        >
-                            <img
-                                src={src}
-                                alt={`Project ${index + 1}`}
+                    {loading ? (
+                        <div style={{ width: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+                            <div className="flex flex-col items-center gap-4">
+                                <Loader2 size={48} className="animate-spin" style={{ color: 'var(--accent)' }} />
+                                <p style={{ color: 'var(--text-secondary)' }}>{t.gallery.loading}</p>
+                            </div>
+                        </div>
+                    ) : (
+                        images.map((src, index) => (
+                            <motion.div
+                                key={src + index}
                                 style={{
-                                    width: '100%',
-                                    height: '100%',
-                                    objectFit: 'cover',
-                                    pointerEvents: 'none'
+                                    minWidth: '400px',
+                                    height: '500px',
+                                    borderRadius: '20px',
+                                    overflow: 'hidden',
+                                    position: 'relative',
+                                    scrollSnapAlign: 'start',
+                                    border: '1px solid var(--glass-border)'
                                 }}
-                            />
-
-                        </motion.div>
-                    ))}
+                                initial={{ opacity: 0, x: 50 }}
+                                whileInView={{ opacity: 1, x: 0 }}
+                                transition={{ duration: 0.5, delay: index * 0.1 }}
+                                viewport={{ once: true }}
+                            >
+                                <img
+                                    src={src}
+                                    alt={`Project ${index + 1}`}
+                                    style={{
+                                        width: '100%',
+                                        height: '100%',
+                                        objectFit: 'cover',
+                                        pointerEvents: 'none'
+                                    }}
+                                />
+                            </motion.div>
+                        ))
+                    )}
                 </motion.div>
             </div>
 
@@ -146,6 +192,13 @@ const Gallery: React.FC = () => {
                 .carousel::-webkit-scrollbar-thumb {
                     background: var(--accent);
                     border-radius: 4px;
+                }
+                .animate-spin {
+                    animation: spin 1s linear infinite;
+                }
+                @keyframes spin {
+                    from { transform: rotate(0deg); }
+                    to { transform: rotate(360deg); }
                 }
                 @media (max-width: 768px) {
                     .carousel > div {

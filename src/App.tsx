@@ -8,6 +8,7 @@ import CTASection from './components/CTASection';
 import Footer from './components/Footer';
 import AboutPage from './pages/AboutPage';
 import ContactModal from './components/ContactModal';
+import AdminUpload from './components/AdminUpload';
 import { LanguageProvider } from './context/LanguageContext';
 import { ContactProvider } from './context/ContactContext';
 
@@ -31,6 +32,7 @@ function App() {
               </div>
             } />
             <Route path="/about" element={<AboutPage />} />
+            <Route path="/admin-upload" element={<AdminUpload />} />
           </Routes>
           <ContactModal />
         </Router>

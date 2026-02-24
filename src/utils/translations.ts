@@ -147,7 +147,18 @@ export const translations = {
     gallery: {
       subtitle: 'Unsere Projekte',
       title: 'Referenzen & Impressionen',
-      description: 'Entdecken Sie eine Auswahl unserer erfolgreich abgeschlossenen Projekte. Qualität, die überzeugt.'
+      description: 'Entdecken Sie eine Auswahl unserer erfolgreich abgeschlossenen Projekte. Qualität, die überzeugt.',
+      loading: 'Fotos werden geladen...'
+    },
+    admin: {
+      title: 'Admin-Bereich',
+      passwordPrompt: 'Bitte Passwort eingeben:',
+      passwordError: 'Falsches Passwort!',
+      description: 'Hier können Sie neue Fotos zur Galerie hinzufügen. Jedes hochgeladene Foto wird automatisch unter "Unsere Projekte" angezeigt.',
+      uploadBtn: 'Foto hochladen',
+      configError: 'Konfiguration fehlt (Cloud Name oder Upload Preset). Überprüfen Sie die .env-Datei.',
+      successMsg: 'Fotos erfolgreich hochgeladen! Seite neu laden, um sie zu sehen.',
+      errorMsg: 'Beim Hochladen ist ein Fehler aufgetreten.'
     }
   },
   en: {
@@ -300,7 +311,18 @@ export const translations = {
     gallery: {
       subtitle: 'Our Projects',
       title: 'References & Impressions',
-      description: 'Discover a selection of our successfully completed projects. Quality that convinces.'
+      description: 'Discover a selection of our successfully completed projects. Quality that convinces.',
+      loading: 'Loading photos...'
+    },
+    admin: {
+      title: 'Admin Panel',
+      passwordPrompt: 'Please enter the password to proceed:',
+      passwordError: 'Incorrect password!',
+      description: 'Here you can add new photos to your gallery. Every uploaded photo will automatically appear in "Our Projects".',
+      uploadBtn: 'Upload Photo',
+      configError: 'Missing configuration (Cloud Name or Upload Preset). Check the .env file.',
+      successMsg: 'Photos uploaded successfully! Refresh the page to see them.',
+      errorMsg: 'There was an error during upload.'
     }
   }
 };
